@@ -43,3 +43,6 @@ GEMINI.md
 .github/copilot-instructions.md
 .aider*
 graphify-out/
+
+# Datos grandes de ejemplo (superan el límite de 100 MB de GitHub)
+purchases.txt
