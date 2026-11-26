@@ -105,7 +105,7 @@ make copiar-mapreduce
 
 ### Formatos de datos (bloque 05)
 
-La práctica de Python no necesita Python en el equipo: se ejecuta en un contenedor de usar y tirar (`formatos/compose.yaml`, imagen `bda-m01-formatos:3.12-r1`) con Python 3.12.8, pandas 2.2.3, pyarrow 18.1.0 (Parquet y ORC) y fastavro 1.10.0 (Avro). No depende del clúster Hadoop.
+La práctica de Python no necesita Python en el equipo: se ejecuta en un contenedor de usar y tirar (`formatos/compose.yaml`, imagen `bda-m01-formatos:3.12-r3`) con Python 3.12.8, pandas 2.2.3, pyarrow 18.1.0 (Parquet y ORC) y fastavro 1.10.0 (Avro). Incluye los editores `nano` y `vi` (vim-tiny), además de `curl`, `wget` y `gzip` para descargar y descomprimir los datos. No depende del clúster Hadoop.
 
 El contenedor monta esta carpeta (`modulo01/`) en `/lab`: lee `mapreduce/ventas.csv` y escribe los resultados en `trabajo/formatos/`, que aparecen también en el anfitrión. `trabajo/` está ignorado por Git.
 

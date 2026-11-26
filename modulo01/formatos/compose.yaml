@@ -6,11 +6,11 @@ name: m01-formatos
 services:
   formatos:
     build: .
-    image: bda-m01-formatos:3.12-r1
+    image: bda-m01-formatos:3.12-r3
     working_dir: /lab
     volumes:
       - ..:/lab
     deploy:
       resources:
         limits:
-          memory: 1g
+          memory: 256m
