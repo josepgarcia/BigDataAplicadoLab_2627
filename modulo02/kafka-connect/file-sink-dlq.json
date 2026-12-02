@@ -1,0 +1,17 @@
+{
+  "name": "file-sink-dlq-v1",
+  "config": {
+    "connector.class": "FileStreamSink",
+    "tasks.max": "1",
+    "file": "/data/json-validos-salida.txt",
+    "topics": "laboratorio.connect.json.v1",
+    "value.converter": "org.apache.kafka.connect.json.JsonConverter",
+    "value.converter.schemas.enable": "false",
+    "errors.tolerance": "all",
+    "errors.log.enable": "true",
+    "errors.log.include.messages": "false",
+    "errors.deadletterqueue.topic.name": "laboratorio.connect.dlq.v1",
+    "errors.deadletterqueue.topic.replication.factor": "1",
+    "errors.deadletterqueue.context.headers.enable": "true"
+  }
+}

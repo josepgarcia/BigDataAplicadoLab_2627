@@ -1,0 +1,9 @@
+{
+  "name": "file-sink-cotizaciones-v1",
+  "config": {
+    "connector.class": "FileStreamSink",
+    "tasks.max": "1",
+    "file": "/data/cotizaciones-salida.txt",
+    "topics": "laboratorio.archivo.cotizaciones.v1"
+  }
+}

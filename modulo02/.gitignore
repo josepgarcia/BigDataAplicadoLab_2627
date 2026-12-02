@@ -1,0 +1,7 @@
+# Salidas de los conectores FileStream (las genera Connect)
+connect-data/*-salida.txt
+# Fichero de trabajo del bloque 04 (Connect lo crea desde cotizaciones.ejemplo.txt)
+connect-data/cotizaciones.txt
+connect-data/cotizaciones-pareja*.txt
+# Salidas de los consumidores Python
+python/*.jsonl

@@ -1,0 +1,9 @@
+{
+  "name": "file-source-cotizaciones-v1",
+  "config": {
+    "connector.class": "FileStreamSource",
+    "tasks.max": "1",
+    "file": "/data/cotizaciones.txt",
+    "topic": "laboratorio.archivo.cotizaciones.v1"
+  }
+}

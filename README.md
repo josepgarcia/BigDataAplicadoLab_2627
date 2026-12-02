@@ -18,11 +18,12 @@ Los laboratorios se irán añadiendo a medida que avance la asignatura, un direc
 | Módulo | Contenido | Laboratorio |
 |---|---|---|
 | [modulo01](modulo01/README.md) | Almacenamiento y ecosistema de datos | Clúster Hadoop 3.4.1: HDFS + YARN, 1 master + 3 workers (bloques 03–04) · Python para formatos (05) · PostgreSQL + pgvector (06) · Hive 4.0.1 (07) |
+| [modulo02](modulo02/README.md) | Ingesta de datos | Kafka 4.3.1 en KRaft (bloques 02–03, con la práctica de Eurovisión) · Kafka Connect con FileStream y DLQ (04) · Airflow 3.3.0 (05) |
 
 ## Requisitos
 
 - Docker y Docker Compose
-- Make
+- Make (opcional: cada módulo indica sus órdenes `docker compose` equivalentes)
 - Windows 11: ver [Uso en Windows 11](#uso-en-windows-11).
 
 ## Uso en Windows 11

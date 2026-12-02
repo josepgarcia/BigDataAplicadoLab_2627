@@ -1,0 +1,128 @@
+# Módulo 02 - Ingesta de datos: Kafka (KRaft) · Kafka Connect · Airflow
+#
+# Base: referencia del curso 2025/26 (modulo2kafka: un broker KRaft con volumen
+# y práctica de Eurovisión; modulo3: perfiles de Compose para encender por partes).
+# Cada servicio se arranca cuando lo pide el bloque de los apuntes:
+#
+#   docker compose up -d kafka      # bloques 02-03 (solo Kafka)
+#   docker compose up -d connect    # bloque 04 (Connect; arranca Kafka si no lo está)
+#   docker compose up -d airflow    # bloque 05 (independiente de Kafka)
+#
+# connect y airflow están en perfiles: "docker compose up -d" sin nombre solo levanta Kafka.
+# Puertos publicados solo en 127.0.0.1. Se pueden cambiar con un fichero .env opcional
+# (ver .env.example). No coinciden con los de modulo01.
+
+name: m02
+
+services:
+  kafka:
+    image: apache/kafka:4.3.1
+    container_name: m02-kafka
+    hostname: kafka
+    ports:
+      - "127.0.0.1:${BDA_KAFKA_PORT:-9092}:9092" # Clientes del anfitrión (Python): localhost:9092
+    environment:
+      # KRaft: el mismo proceso es broker (eventos) y controlador (metadatos), como en 2025/26.
+      KAFKA_NODE_ID: "1"
+      KAFKA_PROCESS_ROLES: broker,controller
+      CLUSTER_ID: "q1Sh-9_ISia_zwGINzRvyQ"
+      # Dos listeners para clientes: INTERNAL (kafka:29092) para contenedores y comandos
+      # dentro del broker; EXTERNAL (localhost:9092) para el anfitrión. En 2025/26 solo
+      # había localhost:9092, que no sirve a Connect (su localhost es su propio contenedor).
+      KAFKA_LISTENERS: INTERNAL://:29092,EXTERNAL://:9092,CONTROLLER://:9093
+      KAFKA_ADVERTISED_LISTENERS: INTERNAL://kafka:29092,EXTERNAL://localhost:${BDA_KAFKA_PORT:-9092}
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: INTERNAL:PLAINTEXT,EXTERNAL:PLAINTEXT,CONTROLLER:PLAINTEXT
+      KAFKA_INTER_BROKER_LISTENER_NAME: INTERNAL
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
+      KAFKA_LOG_DIRS: /var/lib/kafka/data
+      # Un solo broker: factor de réplica 1 obligado (no es tolerancia a fallos).
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: "1"
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: "1"
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: "1"
+      # Sin esperar 3 s al primer consumidor de un grupo: el reparto se ve antes en clase.
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: "0"
+      KAFKA_HEAP_OPTS: -Xms256m -Xmx512m
+    volumes:
+      - kafka-data:/var/lib/kafka/data # Eventos, offsets confirmados y metadatos KRaft
+    healthcheck:
+      test: ["CMD", "/opt/kafka/bin/kafka-topics.sh", "--bootstrap-server", "kafka:29092", "--list"]
+      interval: 15s
+      timeout: 10s
+      retries: 10
+      start_period: 30s
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+          cpus: "1.0"
+
+  connect:
+    profiles: [connect]
+    build:
+      context: ./kafka-connect
+    image: bda-m02-connect:4.3.1
+    pull_policy: never # imagen local: se construye, no se busca en Docker Hub
+    container_name: m02-connect
+    hostname: connect
+    # UID del anfitrión para poder escribir en ./connect-data (en Linux, id -u).
+    user: "${BDA_LAB_UID:-1000}:0"
+    depends_on:
+      kafka:
+        condition: service_healthy
+    # cotizaciones.txt no se versiona (el bloque 04 le añade líneas): si falta, se crea
+    # desde cotizaciones.ejemplo.txt. Para volver al inicio, bórralo y reinicia connect.
+    command:
+      - sh
+      - -c
+      - >-
+        test -f /data/cotizaciones.txt || cp /data/cotizaciones.ejemplo.txt /data/cotizaciones.txt;
+        exec /opt/kafka/bin/connect-distributed.sh /opt/kafka/config/connect-distributed.properties
+    ports:
+      - "127.0.0.1:${BDA_CONNECT_PORT:-8083}:8083" # API REST de Connect
+    environment:
+      KAFKA_HEAP_OPTS: -Xms256m -Xmx512m
+      LOG_DIR: /tmp/connect-logs
+    volumes:
+      - ./connect-data:/data # Ficheros de entrada y salida de los conectores FileStream
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://localhost:8083/connector-plugins"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+          cpus: "1.0"
+
+  airflow:
+    profiles: [airflow]
+    image: apache/airflow:3.3.0
+    container_name: m02-airflow
+    hostname: airflow
+    command: standalone
+    ports:
+      - "127.0.0.1:${BDA_AIRFLOW_PORT:-8081}:8080" # UI de Airflow (8081 para no chocar con otros laboratorios)
+    environment:
+      AIRFLOW__CORE__LOAD_EXAMPLES: "false"
+      AIRFLOW__CORE__PARALLELISM: "2"
+    volumes:
+      - airflow-home:/opt/airflow # Metadatos, credenciales generadas, logs y resultados
+      - ./airflow/dags:/opt/airflow/dags:ro # DAGs editables desde el anfitrión
+    healthcheck:
+      test: ["CMD", "curl", "-fs", "http://localhost:8080/api/v2/monitor/health"]
+      interval: 15s
+      timeout: 10s
+      retries: 20
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          memory: 3G
+          cpus: "2.0"
+
+volumes:
+  kafka-data:
+  airflow-home:
