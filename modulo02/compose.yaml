@@ -71,7 +71,7 @@ services:
       kafka:
         condition: service_healthy
     # cotizaciones.txt no se versiona (el bloque 04 le añade líneas): si falta, se crea
-    # desde cotizaciones.ejemplo.txt. Para volver al inicio, bórralo y reinicia connect.
+    # desde cotizaciones.ejemplo.txt (no lo borres a mitad del bloque 04).
     command:
       - sh
       - -c
