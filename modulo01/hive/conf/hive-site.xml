@@ -9,6 +9,9 @@
   <property><name>metastore.metadata.transformer.class</name><value> </value></property>
   <!-- Evita MapredLocalTask hijo para map-join en este motor local. -->
   <property><name>hive.auto.convert.join</name><value>false</value></property>
+  <!-- Con la caché de resultados, INSERT OVERWRITE LOCAL DIRECTORY con JOIN deja la
+       salida en /tmp/hive/_resultscache_ y no crea el directorio pedido (Hive 4.0.1). -->
+  <property><name>hive.query.results.cache.enabled</name><value>false</value></property>
   <property><name>hive.strict.managed.tables</name><value>false</value></property>
   <property><name>hive.support.concurrency</name><value>false</value></property>
 </configuration>

@@ -14,6 +14,11 @@ services:
       SERVICE_NAME: hiveserver2
       DB_DRIVER: derby
       HIVE_CUSTOM_CONF_DIR: /hive_custom_conf
+      # PID en tmpfs: si quedara en la capa del contenedor, tras un restart o docker stop/start
+      # el script veía su propio PID y salía con "HiveServer2 running as process 6".
+      HIVESERVER2_PID_DIR: /run/hiveserver2
+    tmpfs:
+      - /run/hiveserver2:mode=1777
     ports:
       - "127.0.0.1:10000:10000" # JDBC de HiveServer2 (Beeline y clientes SQL)
       - "127.0.0.1:10002:10002" # Interfaz web de HiveServer2
